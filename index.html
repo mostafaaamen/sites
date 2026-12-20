@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عشر نسخ من موقع مؤسسة آل عناني — مقارنة</title>
+<style>
+  :root{
+    --bg:#14151a;--panel:#1b1d24;--panel2:#22252e;--ink:#f2f3f6;--dim:#9aa0ad;--line:#2e3139;--accent:#c9a463;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;overflow:hidden}
+  .app{display:grid;grid-template-columns:290px 1fr;height:100vh}
+  aside{background:var(--panel);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .head{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+  .head h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.2px}
+  .head p{margin:6px 0 0;font-size:11.5px;color:var(--dim);line-height:1.6}
+  .modes{display:flex;gap:6px;margin-top:14px;background:var(--panel2);padding:4px;border-radius:9px}
+  .modes button{flex:1;border:0;background:transparent;color:var(--dim);font:inherit;font-size:11.5px;padding:7px 4px;border-radius:6px;cursor:pointer}
+  .modes button.on{background:#343846;color:#fff}
+  .list{overflow:auto;padding:8px;min-height:0;flex:1}
+  .item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;color:var(--ink);cursor:pointer;font:inherit}
+  .item:hover{background:var(--panel2)}
+  .item.on{background:#2a2e3a;border-color:#3b4050}
+  .item b{display:block;font-size:12.5px;font-weight:700;margin-bottom:2px}
+  .item span{display:block;font-size:10.5px;color:var(--dim);line-height:1.55}
+  .num{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:#2f333f;color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:700}
+  .item.on .num{background:var(--accent);color:#1b1d24}
+  .foot{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;font-size:11px;color:var(--dim)}
+  .foot a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(201,164,99,.4)}
+  main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .bar{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .bar .name{font-size:12.5px;font-weight:700}
+  .bar .note{font-size:11px;color:var(--dim)}
+  .bar .spacer{flex:1}
+  .bar .w{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .stage{flex:1;overflow:auto;background:#0f1014;display:flex;justify-content:center;padding:14px}
+  .frameWrap{position:relative;transform-origin:top center;height:max-content}
+  iframe{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;display:block;height:900px}
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr}
+    aside{position:fixed;inset:0 0 auto 0;z-index:5;max-height:52vh;display:none}
+    aside.open{display:flex}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="head">
+      <h1>عشر نسخ من الموقع</h1>
+      <p>اختر النسخة من القائمة، وبدّل بين عرض المكتب والجوال من الأزرار.</p>
+      <div class="modes">
+        <button id="mDesk" class="on" type="button">مكتب ١٤٤٠</button>
+        <button id="mPhone" type="button">جوال ٣٩٠</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="foot">
+      <span>كل نسخة تعمل وحدها</span>
+      <a id="openTab" href="#" target="_blank" rel="noopener">فتح في تبويب</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="bar">
+      <span class="name" id="curName">—</span>
+      <span class="note" id="curNote"></span>
+      <span class="spacer"></span>
+      <span class="w" id="curW">1440px</span>
+    </div>
+    <div class="stage" id="stage">
+      <div class="frameWrap" id="wrap">
+        <iframe id="frame" title="معاينة النسخة" src="01-classic/index.html"></iframe>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var VARIANTS = [
+    { id: '01-classic', name: '٠١ — كلاسيكي رسمي', note: 'كريمي وكحلي وذهبي، هادي ورسمي' },
+    { id: '02-editorial-dark', name: '٠٢ — تحريري غامق', note: 'فحمي وطوبي، خطوط كبيرة وقايمة تحريرية' },
+    { id: '03-swiss-index', name: '٠٣ — شبكة سويسرية', note: 'أبيض وأسود وأحمر، أرقام كبيرة وفهرس' },
+    { id: '04-broadsheet', name: '٠٤ — صحيفة', note: 'ورق مطبوع وخط نسخ وكثافة نصية' },
+    { id: '05-gallery', name: '٠٥ — معرض', note: 'أخضر عميق ونحاسي، توسيط وهوامش واسعة' },
+    { id: '06-brutalist', name: '٠٦ — بروتاليست', note: 'عاجي وكوبالت، حدود سميكة وخط كوفي ثقيل' },
+    { id: '07-product', name: '٠٧ — منتج رقمي', note: 'رمادي فاتح ونيلي، كروت مدورة وظلال ناعمة' },
+    { id: '08-quiet', name: '٠٨ — هادئ', note: 'ورق دافئ ومريمية، مساحات واسعة وشريط جانبي' },
+    { id: '09-heritage', name: '٠٩ — تراثي', note: 'نبيذي وذهبي عتيق، زخرفة وتماثل' },
+    { id: '10-dossier', name: '١٠ — ملف قانوني', note: 'تبويبات مجلدات وورق مستند وبرتقالي' }
+  ];
+
+  var list = document.getElementById('list');
+  var frame = document.getElementById('frame');
+  var wrap = document.getElementById('wrap');
+  var stage = document.getElementById('stage');
+  var curName = document.getElementById('curName');
+  var curNote = document.getElementById('curNote');
+  var curW = document.getElementById('curW');
+  var openTab = document.getElementById('openTab');
+  var width = 1440;
+  var current = VARIANTS[0];
+
+  VARIANTS.forEach(function (v, i) {
+    var b = document.createElement('button');
+    b.className = 'item' + (i === 0 ? ' on' : '');
+    b.type = 'button';
+    b.dataset.id = v.id;
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span><b>' + v.name + '</b><span>' + v.note + '</span></span>';
+    b.addEventListener('click', function () { pick(v, b); });
+    list.appendChild(b);
+  });
+
+  function fit() {
+    var avail = stage.clientWidth - 28;
+    var scale = Math.min(1, avail / width);
+    wrap.style.width = width + 'px';
+    wrap.style.transform = 'scale(' + scale + ')';
+    wrap.style.height = (frame.offsetHeight * scale) + 'px';
+    wrap.style.marginBottom = '0px';
+    curW.textContent = width + 'px';
+  }
+
+  function pick(v, btn) {
+    current = v;
+    [].slice.call(list.children).forEach(function (c) { c.classList.toggle('on', c === btn); });
+    frame.src = v.id + '/index.html';
+    curName.textContent = v.name;
+    curNote.textContent = v.note;
+    openTab.href = v.id + '/index.html';
+    setTimeout(fit, 30);
+  }
+
+  document.getElementById('mDesk').addEventListener('click', function () {
+    width = 1440;
+    this.classList.add('on');
+    document.getElementById('mPhone').classList.remove('on');
+    fit();
+  });
+  document.getElementById('mPhone').addEventListener('click', function () {
+    width = 390;
+    this.classList.add('on');
+    document.getElementById('mDesk').classList.remove('on');
+    fit();
+  });
+
+  window.addEventListener('resize', fit);
+  frame.addEventListener('load', fit);
+  pick(current, list.children[0]);
+  fit();
+})();
+</script>
+</body>
+</html>
